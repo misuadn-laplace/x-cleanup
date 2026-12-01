@@ -14,6 +14,8 @@ Not affiliated with X Corp.
   happening, Who to follow, Relevant people and the footer links. Search stays.
 - **Feed:** widens it from 600 to 700 pixels and lets the top bar scroll away
   with the page instead of following you.
+- **Ads:** hides promoted posts in the feed, including in Brave, whose own
+  blocker stopped catching them after the redesign.
 - **Videos:** nothing plays until you click it. GIFs still play.
 - **Hover popups:** removes the "Repost / Like / Bookmark" labels and the
   profile preview card. If you keep them, it closes the ones X leaves stuck on
@@ -67,6 +69,7 @@ top of the file, each with a comment explaining it.
 | `pinMenuToLeftEdge` | `true` | Left menu flush against the window edge. |
 | `unpinTopBar` | `true` | Top bar scrolls away with the page. |
 | `feedWidth` | `700` | Feed width in pixels. X's own is 600. `0` leaves it alone. |
+| `hideAds` | `true` | Promoted posts ("Ad") in the feed. |
 | `hideFloatingButtons` | `true` | Round Grok and Chat buttons, bottom right. |
 | `hideGrokOnPosts` | `true` | Grok button on every post. |
 | `hideTooltips` | `true` | Hover labels on buttons and dates. |
@@ -79,9 +82,9 @@ card in `chrome://extensions`, and refresh x.com.
 
 ## Good to know
 
-- Built and tested on Chrome for Windows with x.com in English, at window widths
-  of about 870 and 1750 pixels. Other browsers, languages and sizes should work
-  but have not been checked.
+- Built and tested on Brave for Windows with x.com in English. The layout was
+  checked at window widths from 500 to 1750 pixels, so a half-screen window
+  works. Other browsers and languages should work but have not been checked.
 - It relies on how X builds its page today. When X changes its layout again,
   some parts will stop working until the script is updated.
 - If something on x.com looks broken, switch the extension off first to see

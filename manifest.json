@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Cleanup",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Declutters the x.com desktop layout, closes profile popups that get stuck, and stops videos from autoplaying.",
   "homepage_url": "https://github.com/misuadn-laplace/x-cleanup",
   "content_scripts": [

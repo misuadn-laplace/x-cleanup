@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X Cleanup
 // @namespace    x-cleanup
-// @version      1.2.0
+// @version      1.3.0
 // @description  Declutters the x.com desktop layout, closes profile popups that get stuck, and stops videos from autoplaying.
 // @license      MIT
 // @homepageURL  https://github.com/misuadn-laplace/x-cleanup
@@ -55,6 +55,9 @@
     // Width of the feed column in pixels. X's own width is 600.
     // Set to 0 to leave it alone.
     feedWidth: 700,
+
+    // Promoted posts ("Ad") mixed into the feed.
+    hideAds: true,
 
     // Round Grok and Chat buttons pinned to the bottom-right corner.
     hideFloatingButtons: true,
@@ -151,6 +154,21 @@
   // others down with it.
   const rules = hidden.map((selector) => `${selector} { display: none !important; }`);
 
+  if (CONFIG.hideAds) {
+    // An ad is a post whose header has a link (the "Ad" label, pointing at the
+    // advertiser) sitting directly before the "..." menu button. On normal
+    // posts that spot holds the Grok button instead. The two :not() parts keep
+    // the Repost and Share buttons, which are built the same way, out of it.
+    const AD_MARK =
+      'a[href^="/"] + button[data-slot="xds-menu-trigger"]:not([aria-pressed]):not([data-engagement-action])';
+    // Shrunk to one invisible pixel rather than removed: the feed measures each
+    // post to place the next one, ignores a post that vanishes outright, and
+    // would leave a post-sized hole behind.
+    rules.push(
+      `li:has(${AD_MARK}) > * { height: 1px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; visibility: hidden !important; }`
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // 1b. Page layout: menu position and feed width
   // ---------------------------------------------------------------------------
@@ -175,11 +193,22 @@
   if (CONFIG.pinMenuToLeftEdge) {
     // Let the page span the window, start the row at the left edge, and keep
     // feed + sidebar together, centred in whatever space is left.
+    // (640px is where the left menu first appears; below that X uses its
+    // phone layout, which is left alone.)
     rules.push(`${PAGE} { max-width: none !important; }`);
-    rules.push(`${ROW} { justify-content: flex-start !important; }`);
-    rules.push(`${CONTENT}${CAPPED} { margin-inline: auto !important; }`);
-    // The right sidebar only exists from 1024px up; below that X already caps
-    // the content at the feed width.
+    // X has built this row as a flex box and, since December 2026, as a grid.
+    // justify-content covers the first, grid-template-columns the second:
+    // menu in a column as wide as it needs, content in everything that is left.
+    rules.push(
+      `@media (min-width: 640px) { ${ROW} { justify-content: flex-start !important; grid-template-columns: auto minmax(0, 1fr) !important; } }`
+    );
+    // width: 100% matters: in a grid, a box centred with auto margins would
+    // otherwise shrink to fit its content, and the feed's posts are positioned
+    // in a way that counts as no content at all.
+    rules.push(
+      `@media (min-width: 640px) { ${CONTENT}${CAPPED} { width: 100% !important; max-width: var(--x-main-column-width) !important; margin-inline: auto !important; } }`
+    );
+    // The right sidebar only exists from 1024px up.
     rules.push(
       `@media (min-width: 1024px) { ${CONTENT}${CAPPED}:has(aside) { max-width: calc(var(--x-main-column-width) + ${X_SIDEBAR_WIDTH}px) !important; } }`
     );
